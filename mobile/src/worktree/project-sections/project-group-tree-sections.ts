@@ -89,7 +89,10 @@ export function bindGroupFolderRows(
 // The desktop sidebar's group tree, as sections in list order; without groups, its plain project list.
 export function planProjectGroupTree<S extends object>(args: {
   entries: readonly ProjectEntry[]
-  catalog: Pick<ProjectSectionCatalog, 'projectGroups' | 'projectOrderBy' | 'repoOrder' | 'repos'>
+  catalog: Pick<
+    ProjectSectionCatalog,
+    'projectGroups' | 'projectOrderBy' | 'repoOrder' | 'repos' | 'unlistedHostIds'
+  >
   folderRowsByGroupId: ReadonlyMap<string, Worktree[]>
   /** Unlisted rows; one whose project has no section ranks its registration's group. */
   activityOnlyItems: readonly Worktree[]
@@ -146,7 +149,11 @@ export function planProjectGroupTree<S extends object>(args: {
         ])
       ),
       hideEmptyGroups: args.narrowed,
-      hiddenGroupIds: fullyHiddenProjectGroupIds(args.catalog.projectGroups, args.catalog.repos),
+      hiddenGroupIds: fullyHiddenProjectGroupIds(
+        args.catalog.projectGroups,
+        args.catalog.repos,
+        args.catalog.unlistedHostIds && new Set(args.catalog.unlistedHostIds)
+      ),
       // Same Recent ranking as the desktop: a group's own sessions count as its activity.
       folderActivityByGroupId: activityByGroupId,
       projectOrderBy: args.catalog.projectOrderBy,

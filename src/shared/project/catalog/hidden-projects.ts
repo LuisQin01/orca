@@ -238,13 +238,17 @@ export function withoutHiddenRepos<R extends HostedRepoRow>(repos: readonly R[])
 /** Groups whose subtree holds projects, all of them hidden; a group with no projects yet is not one (#38214). */
 export function fullyHiddenProjectGroupIds(
   groups: readonly Pick<ProjectGroup, 'id' | 'parentGroupId'>[],
-  repos: readonly (Pick<Repo, 'projectGroupId'> & HostedRepoRow)[]
+  repos: readonly (Pick<Repo, 'projectGroupId'> & HostedRepoRow)[],
+  unlistedHostIds?: ReadonlySet<string>
 ): ReadonlySet<string> {
   const listedGroupIds = new Set<string>()
   const hiddenGroupIds = new Set<string>()
   for (const repo of repos) {
     if (repo.projectGroupId) {
-      const groupIds = isRepoHiddenFromProjects(repo) ? hiddenGroupIds : listedGroupIds
+      const hidden =
+        isRepoHiddenFromProjects(repo) ||
+        (unlistedHostIds && isRepoOnProjectsHiddenHost(repo, unlistedHostIds))
+      const groupIds = hidden ? hiddenGroupIds : listedGroupIds
       groupIds.add(repo.projectGroupId)
     }
   }
